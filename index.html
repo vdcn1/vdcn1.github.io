@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>victor nicéas</title>
+<meta name="description" content="Victor Nicéas — full stack developer in Recife, Brazil. 7+ years building web and mobile products with TypeScript, Angular, React, Node.js and Java.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-2: #111111;
+    --fg: #e8e8e8;
+    --muted: #7c7c7c;
+    --dim: #4a4a4a;
+    --line: #2a2a2a;
+    --frame: #d8d8d8;
+    --accent: #6c8cff;
+    --accent-2: #9b7bff;
+    --ok: #7bd88f;
+    --warn: #ffcf6b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--accent); color: #000; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+  /* nav */
+  nav.top {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 20px; max-width: 1100px; margin: 0 auto;
+    background: linear-gradient(var(--bg) 60%, transparent);
+  }
+  nav.top .logo { color: var(--fg); }
+  nav.top .links { display: flex; flex-wrap: wrap; gap: 0 2px; justify-content: flex-end; }
+  nav.top .links a { color: var(--muted); }
+  nav.top .links a.on { color: var(--fg); }
+  nav.top .links a.ext { color: var(--accent); }
+  nav.top .links span { color: var(--dim); margin: 0 6px; }
+
+  /* hero */
+  .hero { min-height: calc(100vh - 70px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 10px 0 60px; }
+  #orb { display: block; cursor: grab; touch-action: none; max-width: 100%; }
+  #orb:active { cursor: grabbing; }
+  .card {
+    position: relative; border: 1px solid var(--frame); background: var(--bg);
+    padding: 16px 22px; font-size: 16px; line-height: 1.5; min-width: 300px;
+  }
+  .card::after {
+    content: ""; position: absolute; inset: 0; transform: translate(8px, 8px);
+    border: 1px solid var(--dim); z-index: -1;
+  }
+  .card .ln { white-space: pre; min-height: 1.5em; }
+  .caret { display: inline-block; width: .6em; height: 1.1em; background: var(--fg); vertical-align: -0.18em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hint { color: var(--dim); font-size: 12px; }
+  .scroll-cue { color: var(--muted); font-size: 12px; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  /* sections */
+  section { padding: 70px 0 20px; }
+  h2 { font-size: 15px; font-weight: 500; margin: 0 0 26px; color: var(--fg); display: flex; align-items: center; gap: 12px; }
+  h2 .hash { color: var(--accent); }
+  h2::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+  .muted { color: var(--muted); }
+  .dim { color: var(--dim); }
+  p { margin: 0 0 14px; }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 26px; }
+  .stat { border: 1px solid var(--line); padding: 14px; background: rgba(17,17,17,.6); }
+  .stat b { display: block; font-size: 24px; font-weight: 500; color: var(--fg); }
+  .stat b em { font-style: normal; color: var(--accent); }
+  .stat span { color: var(--muted); font-size: 12px; line-height: 1.4; display: block; margin-top: 4px; }
+
+  /* window chrome box */
+  .win { border: 1px solid var(--line); background: rgba(14,14,14,.85); }
+  .win .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .win .bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--dim); display: inline-block; }
+  .win .body { padding: 16px 18px; }
+
+  /* experience */
+  .xp { list-style: none; margin: 0; padding: 0; position: relative; }
+  .xp::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; border-left: 1px dashed var(--line); }
+  .xp > li { position: relative; padding-left: 28px; margin-bottom: 6px; }
+  .xp > li::before { content: "●"; position: absolute; left: 0; top: 9px; font-size: 11px; color: var(--dim); line-height: 1; }
+  .xp > li.now::before { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+  .xp details { border: 1px solid transparent; padding: 6px 10px; transition: border-color .2s, background .2s; }
+  .xp details:hover, .xp details[open] { border-color: var(--line); background: rgba(17,17,17,.7); }
+  .xp summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; }
+  .xp summary::-webkit-details-marker { display: none; }
+  .xp summary .co { color: var(--fg); }
+  .xp summary .co::before { content: "+ "; color: var(--accent); }
+  .xp details[open] summary .co::before { content: "− "; }
+  .xp summary .when { color: var(--muted); font-size: 13px; text-align: right; }
+  .xp summary .role { color: var(--muted); font-size: 13px; grid-column: 1 / -1; padding-left: 2ch; }
+  .xp .ctx { color: var(--muted); font-style: italic; font-size: 13px; margin: 10px 0 6px 2ch; }
+  .xp ul.pts { margin: 6px 0 10px; padding-left: 2ch; list-style: none; }
+  .xp ul.pts li { position: relative; padding-left: 2.2ch; margin: 5px 0; font-size: 14px; color: #cfcfcf; }
+  .xp ul.pts li::before { content: "›"; position: absolute; left: 0; color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px 2ch; }
+  .chip { font-size: 12px; border: 1px solid var(--line); padding: 1px 8px; color: var(--muted); }
+  mark { background: none; color: var(--ok); }
+
+  /* project */
+  .pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 18px; font-size: 13px; }
+  .pipe .node { border: 1px solid var(--line); padding: 4px 10px; color: var(--fg); background: var(--bg-2); }
+  .pipe .arr { color: var(--accent); }
+  .bench { margin: 18px 0 6px; font-size: 13px; }
+  .bench .row { display: grid; grid-template-columns: 110px 1fr 80px; gap: 12px; align-items: center; margin: 8px 0; }
+  .bench .track { height: 14px; position: relative; }
+  .bench .fill { height: 100%; width: 0; transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+  .bench .fill.slow { background: repeating-linear-gradient(90deg, var(--dim) 0 6px, transparent 6px 8px); }
+  .bench .fill.fast { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 8px); }
+  .bench .ms { text-align: right; color: var(--muted); }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+  .nums div { border-left: 2px solid var(--accent); padding: 2px 10px; }
+  .nums b { display: block; font-weight: 500; font-size: 20px; }
+  .nums span { color: var(--muted); font-size: 12px; }
+
+  /* two col */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .tile { border: 1px solid var(--line); padding: 16px 18px; background: rgba(17,17,17,.6); position: relative; }
+  .tile h3 { margin: 0 0 4px; font-size: 15px; font-weight: 500; }
+  .tile .meta { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .tile p { font-size: 14px; color: #cfcfcf; margin: 0; }
+  .badge { position: absolute; top: -10px; right: 12px; background: var(--bg); border: 1px solid var(--warn); color: var(--warn); font-size: 11px; padding: 0 8px; }
+
+  /* skills */
+  .skills { display: grid; gap: 18px; }
+  .skills .grp h4 { margin: 0 0 8px; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .skills .grp h4 b { color: var(--accent); font-weight: 400; }
+  .skills .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skills .tag { border: 1px solid var(--line); padding: 3px 10px; font-size: 13px; transition: border-color .2s, color .2s, transform .2s; cursor: default; }
+  .skills .tag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .skills .tag.adv { border-color: #3a3a3a; color: var(--fg); }
+
+  /* ai list */
+  .ai li { margin: 8px 0; font-size: 14px; color: #cfcfcf; }
+  .ai { padding-left: 0; list-style: none; }
+  .ai li::before { content: "▸ "; color: var(--accent-2); }
+
+  /* terminal */
+  #term .body { height: 300px; overflow-y: auto; font-size: 13.5px; cursor: text; }
+  #term .out div { white-space: pre-wrap; word-break: break-word; }
+  #term .prompt { color: var(--ok); }
+  #term .inrow { display: flex; gap: 8px; }
+  #term input { flex: 1; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; caret-color: var(--accent); padding: 0; }
+
+  /* contact */
+  .contact { display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; font-size: 14px; }
+  .contact dt { color: var(--muted); }
+  .contact dd { margin: 0; }
+  .copy { background: none; border: 1px solid var(--line); color: var(--muted); font: inherit; font-size: 11px; padding: 0 6px; margin-left: 8px; cursor: pointer; }
+  .copy:hover { color: var(--fg); border-color: var(--muted); }
+
+  footer { padding: 70px 0 40px; color: var(--dim); font-size: 12px; text-align: center; }
+  footer pre { margin: 0 0 14px; color: var(--line); font: inherit; line-height: 1.2; }
+
+  @media (max-width: 700px) {
+    body { font-size: 14px; }
+    nav.top { padding: 14px 16px; font-size: 12.5px; }
+    nav.top .logo { white-space: nowrap; margin-right: 10px; }
+    nav.top .links span { margin: 0 3px; }
+    .card::after { transform: translate(6px, 6px); }
+    .wrap { padding: 0 16px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+    .nums { grid-template-columns: 1fr; }
+    .card { min-width: 0; width: 100%; font-size: 14px; }
+    .card .ln { white-space: pre-wrap; }
+    .xp summary { grid-template-columns: 1fr; }
+    .xp summary .when { text-align: left; padding-left: 2ch; }
+    .bench .row { grid-template-columns: 80px 1fr 64px; gap: 8px; }
+    .contact { grid-template-columns: 1fr; }
+    .contact dt { margin-top: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .caret, .scroll-cue { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<nav class="top">
+  <a class="logo" href="#home">victor nicéas</a>
+  <div class="links">
+    <a href="#home" class="on" data-sec="home">home</a><span>·</span>
+    <a href="#experience" data-sec="experience">work</a><span>·</span>
+    <a href="#projects" data-sec="projects">projects</a><span>·</span>
+    <a href="#contact" data-sec="contact">contact</a><span>·</span>
+    <a class="ext" href="https://github.com/vdcn1" target="_blank" rel="noopener">gh</a>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <div class="wrap">
+    <header class="hero" id="home">
+      <canvas id="orb" aria-label="Rotating ASCII sphere, drag to spin"></canvas>
+      <div class="card" aria-label="victor nicéas, full stack developer, recife, brazil">
+        <div class="ln" data-t="victor nicéas"></div>
+        <div class="ln" data-t="full stack developer · 7+ yrs"></div>
+        <div class="ln" data-t="ai engineering"></div>
+        <div class="ln" data-t="recife · brazil"></div>
+      </div>
+      <div class="hint">drag the orb · scroll for more</div>
+      <a class="scroll-cue" href="#about">↓ cat about.md</a>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <!-- ABOUT -->
+    <section id="about" class="reveal">
+      <h2><span class="hash">#</span> about</h2>
+      <p>Full stack developer with <b>7+ years</b> of experience building web and mobile products with
+        TypeScript, Angular, React, Node.js and Java. I like owning features end to end: database and
+        API design, UI, localization and testing.</p>
+      <p class="muted">Lately I build production features with AI coding assistants (Claude, Gemini, MCP),
+        backed by unit tests and TDD, and I keep the AI-assisted work traceable in commit history.</p>
+      <div class="stats">
+        <div class="stat"><b data-count="7" data-suffix="+">0</b><span>years shipping web &amp; mobile</span></div>
+        <div class="stat"><b><em data-count="95" data-suffix="%">0</em></b><span>fewer app errors<br>(10% → 0.5%)</span></div>
+        <div class="stat"><b data-count="8" data-prefix="~" data-suffix="×">0</b><span>faster data pipeline<br>(7,488 → 952 ms)</span></div>
+        <div class="stat"><b>1<sup style="font-size:12px">st</sup></b><span>place, NASA Space Apps Recife 2021</span></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="reveal">
+      <h2><span class="hash">#</span> experience <span class="dim" style="font-size:12px">git log --all</span></h2>
+      <ul class="xp">
+        <li class="now">
+          <details open>
+            <summary><span class="co">golabs tech</span><span class="when">oct 2025 — nov 2026</span><span class="role">full stack developer</span></summary>
+            <div class="ctx">Learning platform for U.S. students who need special assistance.</div>
+            <ul class="pts">
+              <li>Rebuilt Progress Monitoring for teachers: UI, backend routes &amp; queries, completion-status rules, filtering, student status indicators.</li>
+              <li>Built the screener report end to end: a <mark>versioned REST API</mark> (domain scores, grade-level equivalents, percentile rank, early-indicator placement), report panel, print layouts and history view.</li>
+              <li>Redesigned the student experience (home, skill playlists, individualized lessons, lesson review) with English &amp; Spanish localization.</li>
+              <li>Shipped a free-trial onboarding flow with auto-generated sample data, plus school calendar management.</li>
+              <li>Fixed data integrity issues: root-caused duplicate students, normalized emails, corrected license seat counts, cleaned up orphaned data.</li>
+              <li>Removed unsafe <code>eval</code> usage across the codebase, enforced read-only privileges, and hardened the Clever rostering integration.</li>
+              <li>Fixed LaTeX / math rendering bugs and migrated the related test suites to Vitest.</li>
+            </ul>
+            <div class="chips"><span class="chip">angular</span><span class="chip">react</span><span class="chip">typescript</span><span class="chip">node.js</span><span class="chip">sql</span><span class="chip">vitest</span><span class="chip">claude</span></div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="co">db services</span><span class="when">may 2025 — oct 2025</span><span class="role">full stack developer</span></summary>
+            <div class="ctx">Security reporting for a Swiss client.</div>
+            <ul class="pts">
+              <li>Built an MVP for chart generation with jsreport and Chart.js (pie, bar and more).</li>
+              <li>Shipped to production a report generator that reads JSON output from Greenbone vulnerability scans.</li>
+            </ul>
+            <div class="chips"><span class="chip">jsreport</span><span class="chip">chart.js</span><span class="chip">node.js</span></div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="co">hcltech</span><span class="when">oct 2024 — apr 2025</span><span class="role">full stack developer</span></summary>
+            <div class="ctx">Enterprise products for an SAP technologies client.</div>
+            <ul class="pts">
+              <li>Maintained React products to meet accessibility standards.</li>
+              <li>Upgraded the codebase to current library versions and security rules for compliance.</li>
+            </ul>
+            <div class="chips"><span class="chip">react</span><span class="chip">a11y</span><span class="chip">security</span></div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="co">vilt</span><span class="when">may 2024 — oct 2024</span><span class="role">full stack developer</span></summary>
+            <div class="ctx">Web platforms built on Adobe Experience Manager.</div>
+            <ul class="pts">
+              <li>Wrote production-ready React components with the AEM SPA add-on.</li>
+              <li>Fixed bugs on Adobe AEM Java servers.</li>
+            </ul>
+            <div class="chips"><span class="chip">react</span><span class="chip">java</span><span class="chip">aem</span></div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="co">locus custom software</span><span class="when">dec 2021 — apr 2024</span><span class="role">full stack developer</span></summary>
+            <div class="ctx">Major Brazilian retailer: one front-end serving multiple clients, each with its own backend and Git flow.</div>
+            <ul class="pts">
+              <li>Integrated new credit providers into a shopping app (Java EE, Angular) and fixed major memory leaks across ~100 commits.</li>
+              <li>Cut the error rate of a Cordova payment app from <mark>10% to ~0.5%</mark>, a 95% reduction.</li>
+              <li>Deployed Android &amp; iOS apps and optimized Flutter / React Native requests to AWS cloud functions.</li>
+              <li>Integrated internet banking APIs into an e-commerce platform (C#, React) under a tight deadline; delivered on time and praised by the client.</li>
+              <li>Wrote Docker setups and Azure Pipelines for deployment and package validation; added JUnit and Jest tests.</li>
+            </ul>
+            <div class="chips"><span class="chip">angular</span><span class="chip">node.js</span><span class="chip">java ee</span><span class="chip">c#</span><span class="chip">react</span><span class="chip">flutter</span><span class="chip">react native</span><span class="chip">aws</span><span class="chip">docker</span><span class="chip">azure pipelines</span></div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="co">cin / motorola — fade ufpe</span><span class="when">mar 2021 — dec 2021</span><span class="role">full stack developer intern</span></summary>
+            <div class="ctx">Translation string optimization databases.</div>
+            <ul class="pts">
+              <li>Maintained and extended Angular, Python and Node.js code: tech debt, bug fixes, features.</li>
+              <li>Refactored core Angular modules, saving ~1 hour on average per new feature.</li>
+            </ul>
+            <div class="chips"><span class="chip">angular</span><span class="chip">node.js</span><span class="chip">python</span><span class="chip">gcp</span></div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="co">l2 tecnologia</span><span class="when">aug 2020 — feb 2021</span><span class="role">full stack developer intern</span></summary>
+            <div class="ctx">Mall energy metering via QR codes · anesthetist surgery scheduling.</div>
+            <ul class="pts">
+              <li>Built the mobile apps with Ionic &amp; Angular and maintained the Java API on AWS.</li>
+              <li>Optimized Android &amp; iOS apps to read hundreds of QR codes a day.</li>
+              <li>Refactored Java code toward design patterns such as Singleton.</li>
+            </ul>
+            <div class="chips"><span class="chip">ionic</span><span class="chip">angular</span><span class="chip">java ee</span><span class="chip">node.js</span><span class="chip">oracle sql</span><span class="chip">aws</span></div>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="co">autecla</span><span class="when">jan 2019 — mar 2020</span><span class="role">full stack developer</span></summary>
+            <div class="ctx">Android &amp; iOS app for autism therapy for children.</div>
+            <ul class="pts">
+              <li>Built the app ~10 families used daily to follow their child's treatment alongside therapists.</li>
+              <li>Developed the front end and networking of a second Android app talking to an ESP32 device, used by 4 children.</li>
+            </ul>
+            <div class="chips"><span class="chip">ionic</span><span class="chip">angularjs</span><span class="chip">firebase</span><span class="chip">kotlin</span><span class="chip">esp32</span></div>
+          </details>
+        </li>
+      </ul>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="reveal">
+      <h2><span class="hash">#</span> projects</h2>
+      <div class="win">
+        <div class="bar"><i></i><i></i><i></i>&nbsp; remed.io — drug interaction checker <span class="dim" style="margin-left:auto">nov 2026</span></div>
+        <div class="body">
+          <p style="font-size:14px">A personal, non-commercial pipeline that turns public FDA drug labels into searchable interaction matches.
+            <a href="https://github.com/vdcn1/remed.io" target="_blank" rel="noopener">github.com/vdcn1/remed.io ↗</a></p>
+          <div class="pipe" aria-label="pipeline">
+            <span class="node">fda labels</span><span class="arr">→</span>
+            <span class="node">rxnorm</span><span class="arr">→</span>
+            <span class="node">aho-corasick</span><span class="arr">→</span>
+            <span class="node">postgresql</span><span class="arr">→</span>
+            <span class="node">api</span>
+          </div>
+          <div class="nums">
+            <div><b data-count="1565">0</b><span>label documents ingested</span></div>
+            <div><b data-count="4912">0</b><span>lexicon terms</span></div>
+            <div><b data-count="12407">0</b><span>interaction matches</span></div>
+          </div>
+          <div class="bench" id="bench">
+            <div class="muted">// matcher scan time · output fingerprint unchanged ✓</div>
+            <div class="row"><span>naive</span><div class="track"><div class="fill slow" data-w="100"></div></div><span class="ms">7,488 ms</span></div>
+            <div class="row"><span>aho-corasick</span><div class="track"><div class="fill fast" data-w="12.7"></div></div><span class="ms">952 ms</span></div>
+          </div>
+          <ul class="pts" style="list-style:none;padding:0;font-size:14px;color:#cfcfcf">
+            <li>› Bulk label files processed as a <b>streamed job</b>, not loaded into memory at once.</li>
+            <li>› Search flow covered by <b>18 Playwright</b> end-to-end tests.</li>
+            <li>› Data governance: public-domain sources only, no scraping, every entry labelled <span style="color:var(--warn)">"unreviewed"</span>.</li>
+          </ul>
+          <div class="chips" style="margin-left:0"><span class="chip">next.js</span><span class="chip">react 19</span><span class="chip">typescript</span><span class="chip">postgresql 17</span><span class="chip">docker</span><span class="chip">playwright</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section id="achievements" class="reveal">
+      <h2><span class="hash">#</span> achievements</h2>
+      <div class="grid2">
+        <div class="tile">
+          <span class="badge">★ 1st place</span>
+          <h3>NASA Space Apps Challenge</h3>
+          <div class="meta">recife · 2021</div>
+          <p>Handled the NASA API integration, processed satellite sunlight data with Python and built the React front end, helping solar panels find the best angle and time of day to operate.</p>
+        </div>
+        <div class="tile">
+          <h3>Daccord Music</h3>
+          <div class="meta">undergraduate research · 2016 — 2017</div>
+          <p>Co-built an Arduino-based smart guitar and Android app to help beginners play songs fast. Wrote the microcontroller code for chord processing and BLE; the guitar was demoed at live shows.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI -->
+    <section id="ai" class="reveal">
+      <h2><span class="hash">#</span> ai &amp; agentic development</h2>
+      <ul class="ai">
+        <li>Uses Claude and Gemini with MCP on production codebases, including the Golabs Tech platform.</li>
+        <li>Delivered features end to end with AI assistance, documented in commit history.</li>
+        <li>Pairs AI-assisted work with unit tests (Vitest, Jest, JUnit) and TDD on new features.</li>
+        <li>Uses benchmark fingerprinting to prove performance changes don't alter output.</li>
+      </ul>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="reveal">
+      <h2><span class="hash">#</span> stack</h2>
+      <div class="skills">
+        <div class="grp"><h4><b>advanced</b> · 5+ years</h4><div class="tags">
+          <span class="tag adv">node.js</span><span class="tag adv">angular</span><span class="tag adv">java ee</span><span class="tag adv">javascript</span><span class="tag adv">typescript</span><span class="tag adv">python</span><span class="tag adv">git</span><span class="tag adv">linux</span>
+        </div></div>
+        <div class="grp"><h4><b>proficient</b> · up to 3 years</h4><div class="tags">
+          <span class="tag">react</span><span class="tag">next.js</span><span class="tag">nestjs</span><span class="tag">go</span><span class="tag">c# / .net</span><span class="tag">c</span><span class="tag">c++</span><span class="tag">android</span>
+        </div></div>
+        <div class="grp"><h4><b>data &amp; cloud</b></h4><div class="tags">
+          <span class="tag">sql</span><span class="tag">postgresql</span><span class="tag">mongodb</span><span class="tag">redis</span><span class="tag">rabbitmq</span><span class="tag">aws</span><span class="tag">google cloud</span><span class="tag">terraform</span><span class="tag">github actions</span>
+        </div></div>
+        <div class="grp"><h4><b>practices &amp; tools</b></h4><div class="tags">
+          <span class="tag">tdd</span><span class="tag">swagger</span><span class="tag">neovim</span><span class="tag">vitest</span><span class="tag">jest</span><span class="tag">junit</span><span class="tag">playwright</span><span class="tag">claude · gemini · mcp</span>
+        </div></div>
+      </div>
+      <p class="muted" style="margin-top:24px;font-size:13px">🎓 B.Sc. in Computer Engineering — Federal University of Pernambuco (UFPE), 2015 — 2024</p>
+    </section>
+
+    <!-- TERMINAL -->
+    <section id="shell" class="reveal">
+      <h2><span class="hash">#</span> shell <span class="dim" style="font-size:12px">try typing help</span></h2>
+      <div class="win" id="term">
+        <div class="bar"><i></i><i></i><i></i>&nbsp; victor@recife: ~</div>
+        <div class="body">
+          <div class="out" id="out"></div>
+          <div class="inrow"><span class="prompt">~ $</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="terminal input"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="reveal">
+      <h2><span class="hash">#</span> contact</h2>
+      <p>Want to build something together? My inbox is open.</p>
+      <dl class="contact">
+        <dt>email</dt><dd><a href="mailto:veetsirrah@gmail.com">veetsirrah@gmail.com</a><button class="copy" data-copy="veetsirrah@gmail.com">copy</button></dd>
+        <dt>phone</dt><dd><a href="tel:+5581999260179">+55 81 99926-0179</a></dd>
+        <dt>github</dt><dd><a href="https://github.com/vdcn1" target="_blank" rel="noopener">github.com/vdcn1</a></dd>
+        <dt>location</dt><dd>recife · pernambuco · brazil <span class="dim">(utc−3)</span></dd>
+      </dl>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <pre aria-hidden="true">· · · ─────────────── · · ·</pre>
+  built by hand in a single html file · © <span id="yr"></span> victor nicéas
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* ---------- background contour lines ---------- */
+  const bg = document.getElementById('bg'), bx = bg.getContext('2d');
+  function sizeBg() { bg.width = innerWidth * DPR; bg.height = innerHeight * DPR; }
+  sizeBg(); addEventListener('resize', sizeBg);
+  function drawBg(t) {
+    const W = bg.width, H = bg.height;
+    bx.clearRect(0, 0, W, H);
+    bx.lineWidth = 1 * DPR;
+    const cx = W * 0.5, cy = H * 1.05;
+    for (let i = 0; i < 34; i++) {
+      const r = (H * 0.25) + i * (Math.max(W, H) * 0.035);
+      bx.strokeStyle = `rgba(255,255,255,${0.035 - i * 0.0006})`;
+      bx.beginPath();
+      for (let a = Math.PI; a <= Math.PI * 2 + 0.001; a += 0.04) {
+        const wob = Math.sin(a * 3 + t * 0.0003 + i * 0.35) * 18 * DPR + Math.sin(a * 7 - t * 0.0002 + i) * 6 * DPR;
+        const x = cx + Math.cos(a) * (r + wob) * 1.25;
+        const y = cy + Math.sin(a) * (r + wob) * 0.9;
+        a === Math.PI ? bx.moveTo(x, y) : bx.lineTo(x, y);
+      }
+      bx.stroke();
+    }
+  }
+
+  /* ---------- ascii orb ---------- */
+  const orb = document.getElementById('orb'), ox = orb.getContext('2d');
+  const COLS = 52, ROWS = 26;
+  let FS = 13, CW, CH;
+  function sizeOrb() {
+    FS = innerWidth < 500 ? 10 : 13;
+    ox.font = `${FS}px "IBM Plex Mono", monospace`;
+    CW = ox.measureText('M').width; CH = FS * 1.12;
+    orb.style.width = COLS * CW + 'px'; orb.style.height = ROWS * CH + 'px';
+    orb.width = COLS * CW * DPR; orb.height = ROWS * CH * DPR;
+    ox.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ox.font = `${FS}px "IBM Plex Mono", monospace`;
+    ox.textBaseline = 'top';
+  }
+  sizeOrb(); addEventListener('resize', sizeOrb);
+  document.fonts && document.fonts.ready.then(sizeOrb);
+
+  // fibonacci sphere with some "holes" for a sparse, organic look
+  const PTS = [];
+  const N = 700, golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
+    const x = Math.cos(th) * r, z = Math.sin(th) * r;
+    const n = Math.sin(x * 5.1) * Math.cos(y * 4.3) + Math.sin(z * 6.7);
+    if (n > 0.75 || Math.random() < 0.18) continue; // carve gaps
+    PTS.push({ x, y, z, ph: Math.random() * 6.28, k: Math.random() });
+  }
+  const zbuf = new Float32Array(COLS * ROWS), lbuf = new Float32Array(COLS * ROWS), kbuf = new Float32Array(COLS * ROWS);
+  let rx = 0.35, ry = 0, vx = 0.0016, vy = 0.0045, dragging = false, lx = 0, ly = 0, mx = 0, my = 0;
+  const L = (() => { const v = [-0.5, -0.6, 0.65], m = Math.hypot(...v); return v.map(a => a / m); })();
+
+  function drawOrb(t) {
+    zbuf.fill(-9);
+    const cxr = Math.cos(rx), sxr = Math.sin(rx), cyr = Math.cos(ry), syr = Math.sin(ry);
+    for (const p of PTS) {
+      const br = 0.86 + 0.06 * Math.sin(t * 0.0012 + p.ph); // breathing
+      // rotate Y then X
+      let x = p.x * cyr + p.z * syr, z = -p.x * syr + p.z * cyr, y = p.y;
+      const y2 = y * cxr - z * sxr; z = y * sxr + z * cxr; y = y2;
+      const c = Math.floor((x * br * 0.5 + 0.5) * COLS), r = Math.floor((y * br * 0.5 + 0.5) * ROWS);
+      if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
+      const idx = r * COLS + c;
+      if (z > zbuf[idx]) { zbuf[idx] = z; lbuf[idx] = x * L[0] + y * L[1] + z * L[2]; kbuf[idx] = p.k; }
+    }
+    ox.clearRect(0, 0, COLS * CW, ROWS * CH);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const i = r * COLS + c, z = zbuf[i];
+      if (z < -8) continue;
+      const l = lbuf[i], k = kbuf[i];
+      let ch, col;
+      if (z < -0.35) { ch = '·'; col = '#2f2f2f'; }
+      else if (z < 0.05) { ch = k > 0.5 ? ':' : '.'; col = '#4b4b4b'; }
+      else if (l < 0.2) { ch = k > 0.6 ? '+' : (k > 0.3 ? ':' : '·'); col = '#8a8a8a'; }
+      else if (l < 0.55) { ch = k > 0.5 ? '*' : '+'; col = k > 0.7 ? '#e8e8e8' : '#6c8cff'; }
+      else { ch = k > 0.5 ? '#' : '*'; col = k > 0.55 ? '#9b7bff' : '#6c8cff'; }
+      // twinkle
+      if (Math.sin(t * 0.004 + k * 60) > 0.985) { ch = '✦'; col = '#ffffff'; }
+      ox.fillStyle = col;
+      ox.fillText(ch, c * CW, r * CH);
+    }
+  }
+
+  orb.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; orb.setPointerCapture(e.pointerId); });
+  orb.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    ry += dx * 0.01; rx += dy * 0.01; vy = dx * 0.002; vx = dy * 0.002;
+  });
+  addEventListener('pointerup', () => { dragging = false; });
+  addEventListener('mousemove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+
+  function loop(t) {
+    if (!dragging) {
+      vy += (0.0045 + mx * 0.006 - vy) * 0.02;
+      vx += (0.0012 + my * 0.004 - vx) * 0.02;
+      ry += vy; rx += vx;
+    }
+    drawBg(t); drawOrb(t);
+    if (!reduce) requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ---------- typewriter card ---------- */
+  const lines = [...document.querySelectorAll('.card .ln')];
+  const caret = document.createElement('span'); caret.className = 'caret';
+  (async () => {
+    for (const ln of lines) {
+      const txt = ln.dataset.t;
+      ln.appendChild(caret);
+      if (reduce) { ln.textContent = txt; continue; }
+      for (let i = 1; i <= txt.length; i++) {
+        ln.textContent = txt.slice(0, i); ln.appendChild(caret);
+        await new Promise(r => setTimeout(r, 28 + Math.random() * 40));
+      }
+      await new Promise(r => setTimeout(r, 180));
+    }
+    lines[lines.length - 1].appendChild(caret);
+  })();
+
+  /* ---------- reveal + counters + bench ---------- */
+  const fmt = n => n.toLocaleString('en-US');
+  function count(el) {
+    const end = +el.dataset.count, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+    if (reduce) { el.textContent = pre + fmt(end) + suf; return; }
+    const t0 = performance.now(), dur = 1300;
+    (function step(now) {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + fmt(Math.round(end * e)) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(count);
+    e.target.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%');
+    io.unobserve(e.target);
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(s => io.observe(s));
+
+  /* ---------- nav highlight ---------- */
+  const navs = [...document.querySelectorAll('nav.top a[data-sec]')];
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id === 'about' ? 'home' : e.target.id;
+    navs.forEach(a => a.classList.toggle('on', a.dataset.sec === id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  ['home', 'about', 'experience', 'projects', 'contact'].forEach(id => spy.observe(document.getElementById(id)));
+
+  /* ---------- copy ---------- */
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'copied ✓'; }
+    catch { b.textContent = 'ctrl+c'; }
+    setTimeout(() => b.textContent = 'copy', 1600);
+  }));
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- tiny shell ---------- */
+  const out = document.getElementById('out'), cmd = document.getElementById('cmd'), tb = document.querySelector('#term .body');
+  const hist = []; let hi = 0;
+  const print = (s, cls) => { const d = document.createElement('div'); d.innerHTML = s; if (cls) d.className = cls; out.appendChild(d); tb.scrollTop = tb.scrollHeight; };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const C = {
+    help: () => `available commands:
+  <span style="color:var(--accent)">whoami</span>      who is this guy
+  <span style="color:var(--accent)">ls</span>          list files
+  <span style="color:var(--accent)">cat</span> &lt;file&gt;  read a file
+  <span style="color:var(--accent)">stack</span>       what i work with
+  <span style="color:var(--accent)">jobs</span>        work history
+  <span style="color:var(--accent)">contact</span>     how to reach me
+  <span style="color:var(--accent)">goto</span> &lt;sec&gt;  jump to a section
+  <span style="color:var(--accent)">clear</span>       clear the screen`,
+    whoami: () => 'victor nicéas — full stack developer, 7+ years, recife · brazil.\nangular · react · node.js · java · typescript · python',
+    ls: () => 'about.md  experience/  projects/  remed.io/  nasa-space-apps.txt  stack.json  contact.txt',
+    stack: () => 'advanced:    node.js angular java-ee javascript typescript python git linux\nproficient:  react next.js nestjs go c#/.net c c++ android\ndata/cloud:  sql postgresql mongodb redis rabbitmq aws gcp terraform gh-actions\nai:          claude gemini mcp',
+    jobs: () => ['2025–26  golabs tech', '2025     db services', '2024–25  hcltech', '2024     vilt', '2021–24  locus custom software', '2021     cin/motorola (intern)', '2020–21  l2 tecnologia (intern)', '2019–20  autecla'].join('\n'),
+    contact: () => 'email   <a href="mailto:veetsirrah@gmail.com">veetsirrah@gmail.com</a>\nphone   +55 81 99926-0179\ngithub  <a href="https://github.com/vdcn1" target="_blank" rel="noopener">github.com/vdcn1</a>',
+    date: () => new Date().toString(),
+    pwd: () => '/home/victor',
+    echo: a => esc(a.join(' ')),
+    sudo: a => a.join(' ') === 'hire victor' ? '<span style="color:var(--ok)">[sudo] permission granted.</span> sending offer to veetsirrah@gmail.com ... 📬' : 'victor is not in the sudoers file. this incident will be reported. (try: sudo hire victor)',
+    rm: () => 'nice try.',
+    vim: () => 'i use neovim, btw. (:q to... oh wait)', nvim: () => 'already open in another tmux pane.',
+    exit: () => 'there is no escape. scroll up instead ↑',
+  };
+  const files = {
+    'about.md': () => C.whoami() + '\n\nowns features end to end: db & api design → ui → localization → tests.',
+    'nasa-space-apps.txt': () => '★ 1st place — NASA Space Apps Challenge Recife 2021\nnasa api + python sunlight processing + react front end for solar panel angle optimization.',
+    'stack.json': () => esc(JSON.stringify({ frontend: ['angular', 'react', 'next.js'], backend: ['node.js', 'java ee', 'python', 'c#'], data: ['postgresql', 'mongodb', 'redis'], cloud: ['aws', 'gcp', 'azure pipelines'] }, null, 2)),
+    'contact.txt': () => C.contact(),
+  };
+  C.cat = a => { const f = (a[0] || '').replace(/\/$/, ''); if (!f) return 'usage: cat &lt;file&gt;'; if (files[f]) return files[f](); if (['experience', 'projects', 'remed.io'].includes(f)) return `cat: ${f}: is a directory (try: goto ${f === 'remed.io' ? 'projects' : f})`; return `cat: ${esc(f)}: no such file`; };
+  C.cd = a => C.goto(a);
+  C.goto = a => { const s = (a[0] || '').replace(/\/$/, '').replace('remed.io', 'projects').replace('work', 'experience'); const el = s && document.getElementById(s); if (el) { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return `→ ${s}`; } return 'sections: home about experience projects achievements ai skills contact'; };
+
+  print('<span class="muted">welcome to victor\'s shell. type <span style="color:var(--accent)">help</span> to start.</span>');
+  cmd.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp') { if (hi > 0) cmd.value = hist[--hi]; e.preventDefault(); return; }
+    if (e.key === 'ArrowDown') { cmd.value = hi < hist.length - 1 ? hist[++hi] : (hi = hist.length, ''); return; }
+    if (e.key === 'Tab') { e.preventDefault(); const m = Object.keys(C).filter(k => k.startsWith(cmd.value)); if (m.length === 1) cmd.value = m[0] + ' '; return; }
+    if (e.key !== 'Enter') return;
+    const raw = cmd.value.trim(); cmd.value = '';
+    print(`<span class="prompt">~ $</span> ${esc(raw)}`);
+    if (!raw) return;
+    hist.push(raw); hi = hist.length;
+    const [c, ...args] = raw.split(/\s+/);
+    if (c === 'clear') { out.innerHTML = ''; return; }
+    const fn = C[c.toLowerCase()];
+    print(fn ? fn(args) : `command not found: ${esc(c)}. type <span style="color:var(--accent)">help</span>`, fn ? '' : 'muted');
+  });
+  tb.addEventListener('click', () => cmd.focus({ preventScroll: true }));
+})();
+</script>
+</body>
+</html>
