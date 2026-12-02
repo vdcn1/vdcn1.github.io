@@ -475,21 +475,43 @@
 
   /* ---------- background contour lines ---------- */
   const bg = document.getElementById('bg'), bx = bg.getContext('2d');
+  let lastT = 0;
+  // used when reduced motion stops the rAF loop: paint a single static frame
+  function redraw() { if (!reduce) return; drawBg(lastT); drawOrb(lastT); }
   function sizeBg() { bg.width = innerWidth * DPR; bg.height = innerHeight * DPR; }
-  sizeBg(); addEventListener('resize', sizeBg);
+  sizeBg(); addEventListener('resize', () => { sizeBg(); if (reduce) redraw(); });
+  // scroll makes the rings flow outward forever; the mouse pushes lines aside
+  let scrollS = scrollY, pmx = -1e4, pmy = -1e4, tmx = -1e4, tmy = -1e4;
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tmx = e.clientX * DPR; tmy = e.clientY * DPR; } });
+  document.addEventListener('mouseleave', () => { tmx = tmy = -1e4; });
+  const RINGS = 34;
   function drawBg(t) {
     const W = bg.width, H = bg.height;
     bx.clearRect(0, 0, W, H);
     bx.lineWidth = 1 * DPR;
-    const cx = W * 0.5, cy = H * 1.05;
-    for (let i = 0; i < 34; i++) {
-      const r = (H * 0.25) + i * (Math.max(W, H) * 0.035);
-      bx.strokeStyle = `rgba(255,255,255,${0.035 - i * 0.0006})`;
+    const cx = W * 0.5, cy = H * 1.05, gap = Math.max(W, H) * 0.035;
+    scrollS += (scrollY - scrollS) * 0.08;
+    if (tmx < -1e3 || pmx < -1e3) { pmx = tmx; pmy = tmy; } // snap on enter/leave
+    else { pmx += (tmx - pmx) * 0.12; pmy += (tmy - pmy) * 0.12; }
+    const flow = (scrollS * DPR / gap) * 0.5 + t * 0.00004; // rings per scroll
+    const off = ((flow % 1) + 1) % 1, R = 160 * DPR, R2 = R * R;
+    for (let j = -1; j < RINGS; j++) {
+      const p = j + off;                         // continuous ring position
+      if (p < 0) continue;
+      const i = j - Math.floor(flow);            // stable identity for wobble phase
+      const r = (H * 0.25) + p * gap;
+      const fadeIn = Math.min(1, p);             // newborn ring fades in
+      bx.strokeStyle = `rgba(255,255,255,${Math.max(0, (0.035 - p * 0.0009) * fadeIn).toFixed(4)})`;
       bx.beginPath();
-      for (let a = Math.PI; a <= Math.PI * 2 + 0.001; a += 0.04) {
+      for (let a = Math.PI; a <= Math.PI * 2 + 0.001; a += 0.03) {
         const wob = Math.sin(a * 3 + t * 0.0003 + i * 0.35) * 18 * DPR + Math.sin(a * 7 - t * 0.0002 + i) * 6 * DPR;
-        const x = cx + Math.cos(a) * (r + wob) * 1.25;
-        const y = cy + Math.sin(a) * (r + wob) * 0.9;
+        let x = cx + Math.cos(a) * (r + wob) * 1.25;
+        let y = cy + Math.sin(a) * (r + wob) * 0.9;
+        const dx = x - pmx, dy = y - pmy, d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 1) {
+          const d = Math.sqrt(d2), f = (1 - d / R); const push = f * f * 38 * DPR;
+          x += dx / d * push; y += dy / d * push;
+        }
         a === Math.PI ? bx.moveTo(x, y) : bx.lineTo(x, y);
       }
       bx.stroke();
@@ -510,8 +532,10 @@
     ox.font = `${FS}px "IBM Plex Mono", monospace`;
     ox.textBaseline = 'top';
   }
-  sizeOrb(); addEventListener('resize', sizeOrb);
-  document.fonts && document.fonts.ready.then(sizeOrb);
+  // resizing a canvas wipes it, so always repaint afterwards (matters when the loop isn't running)
+  const resizeOrb = () => { sizeOrb(); redraw(); };
+  sizeOrb(); addEventListener('resize', resizeOrb);
+  document.fonts && document.fonts.ready.then(resizeOrb);
 
   // fibonacci sphere with some "holes" for a sparse, organic look
   const PTS = [];
@@ -563,12 +587,14 @@
     if (!dragging) return;
     const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
     ry += dx * 0.01; rx += dy * 0.01; vy = dx * 0.002; vx = dy * 0.002;
+    if (reduce) drawOrb(lastT);
   });
   addEventListener('pointerup', () => { dragging = false; });
   addEventListener('mousemove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
 
   function loop(t) {
-    if (!dragging) {
+    lastT = t;
+    if (!dragging && !reduce) {
       vy += (0.0045 + mx * 0.006 - vy) * 0.02;
       vx += (0.0012 + my * 0.004 - vx) * 0.02;
       ry += vy; rx += vx;
@@ -681,11 +707,27 @@
     print(`<span class="prompt">~ $</span> ${esc(raw)}`);
     if (!raw) return;
     hist.push(raw); hi = hist.length;
-    const [c, ...args] = raw.split(/\s+/);
-    if (c === 'clear') { out.innerHTML = ''; return; }
-    const fn = C[c.toLowerCase()];
-    print(fn ? fn(args) : `command not found: ${esc(c)}. type <span style="color:var(--accent)">help</span>`, fn ? '' : 'muted');
+    // support `a && b` (stop on failure), `a ; b` and `a || b`
+    const parts = raw.split(/\s*(&&|\|\||;)\s*/);
+    let ok = true;
+    for (let i = 0; i < parts.length; i += 2) {
+      const op = parts[i - 1];
+      if ((op === '&&' && !ok) || (op === '||' && ok)) continue;
+      const line = parts[i].trim();
+      if (!line) continue;
+      ok = run(line);
+    }
   });
+  function run(line) {
+    const [c, ...args] = line.split(/\s+/);
+    const name = c.toLowerCase();
+    if (name === 'clear') { out.innerHTML = ''; return true; }
+    const fn = C[name];
+    if (!fn) { print(`command not found: ${esc(c)}. type <span style="color:var(--accent)">help</span>`, 'muted'); return false; }
+    const res = fn(args);
+    print(res);
+    return !/^(cat: |usage: |command not found)/.test(res);
+  }
   tb.addEventListener('click', () => cmd.focus({ preventScroll: true }));
 })();
 </script>
